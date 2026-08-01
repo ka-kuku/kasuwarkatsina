@@ -1,0 +1,992 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kasuwar Katsina — Local Market, Delivered</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+  /* ============================================================
+     DESIGN TOKENS — clean catalog aesthetic: warm off-white paper,
+     near-black ink, a single amber accent used sparingly for
+     price/CTA emphasis. Minimal lines, no clutter.
+     ============================================================ */
+  :root{
+    --bg: #FAF8F3;
+    --paper: #FFFFFF;
+    --ink: #17160F;
+    --ink-soft: #726C5E;
+    --ink-faint: #A39D8C;
+    --line: rgba(23,22,15,0.11);
+    --line-soft: rgba(23,22,15,0.06);
+    --accent: #C4841F;
+    --accent-ink: #17160F;
+    --success: #3C6E47;
+    --success-bg: #E7EFE6;
+    --info-bg: #E9EEF6;
+    --info-ink: #34456E;
+    --warn-bg: #F6EADC;
+    --warn-ink: #8C5A15;
+    --brick: #A6452C;
+    --radius: 4px;
+    --radius-lg: 8px;
+    --shadow: 0 12px 32px rgba(23,22,15,0.10);
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--bg);
+    color:var(--ink);
+    font-family:'Inter', sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  h1,h2,h3,h4{ font-family:'Space Grotesk', sans-serif; margin:0; color:var(--ink); font-weight:600; letter-spacing:-0.01em; }
+  a{ color:inherit; text-decoration:none; }
+  button{ font-family:inherit; cursor:pointer; }
+  .mono{ font-family:'IBM Plex Mono', monospace; }
+  ::selection{ background:var(--accent); color:#fff; }
+
+  #app{ min-height:100vh; display:flex; flex-direction:column; }
+  .wrap{ max-width:1200px; margin:0 auto; padding:0 24px; }
+
+  /* ---------- header ---------- */
+  header.site{ position:sticky; top:0; z-index:40; background:var(--paper); border-bottom:1px solid var(--line); }
+  .promo-bar{ background:var(--ink); color:var(--bg); text-align:center; font-size:12px; padding:7px 0; letter-spacing:.2px; }
+  .promo-bar b{ color:var(--accent); }
+  .header-inner{ display:flex; align-items:center; gap:26px; padding:16px 0; }
+  .brand{ display:flex; align-items:center; gap:10px; }
+  .brand-mark{
+    width:34px; height:34px; border-radius:50%;
+    background:var(--ink); color:var(--bg);
+    display:flex; align-items:center; justify-content:center;
+    font-family:'Space Grotesk',sans-serif; font-weight:700; font-size:14px; flex-shrink:0;
+  }
+  .brand-text h1{ font-size:18px; letter-spacing:-0.02em; }
+  .brand-text span{ display:block; font-size:10.5px; color:var(--ink-faint); letter-spacing:.4px; text-transform:uppercase; margin-top:1px; }
+  .search-box{
+    flex:1; display:flex; align-items:center; gap:8px; max-width:440px;
+    border-bottom:1.5px solid var(--line); padding:6px 2px;
+  }
+  .search-box:focus-within{ border-color:var(--ink); }
+  .search-box input{ background:transparent; border:none; outline:none; color:var(--ink); font-size:13.5px; width:100%; font-family:inherit; }
+  .search-box input::placeholder{ color:var(--ink-faint); }
+  .search-box svg{ flex-shrink:0; opacity:.55; }
+  .header-actions{ display:flex; align-items:center; gap:8px; margin-left:auto; }
+  .role-toggle{ display:flex; background:var(--bg); border-radius:99px; padding:3px; border:1px solid var(--line); }
+  .role-toggle button{ border:none; background:transparent; color:var(--ink-soft); font-size:12px; font-weight:600; padding:6px 13px; border-radius:99px; transition:.15s; }
+  .role-toggle button.active{ background:var(--ink); color:var(--bg); }
+  .icon-btn{
+    position:relative; background:transparent; border:1px solid var(--line); color:var(--ink); border-radius:99px;
+    padding:8px 15px; font-size:12.5px; font-weight:600; display:flex; align-items:center; gap:7px;
+  }
+  .icon-btn:hover{ border-color:var(--ink); }
+  .badge{
+    position:absolute; top:-6px; right:-6px; background:var(--accent); color:#fff; border-radius:99px;
+    font-size:10px; min-width:17px; height:17px; display:flex; align-items:center; justify-content:center; font-weight:700;
+    border:2px solid var(--paper);
+  }
+  nav.subnav{ border-bottom:1px solid var(--line); }
+  nav.subnav .wrap{ display:flex; gap:2px; overflow-x:auto; padding:0; }
+  nav.subnav button{ background:transparent; border:none; color:var(--ink-soft); font-size:13px; font-weight:600; padding:12px 14px; white-space:nowrap; border-bottom:2px solid transparent; margin-bottom:-1px; }
+  nav.subnav button.active{ color:var(--ink); border-bottom-color:var(--ink); }
+  nav.subnav button:hover{ color:var(--ink); }
+
+  /* ---------- hero ---------- */
+  .hero{ padding:56px 0 40px; border-bottom:1px solid var(--line); }
+  .hero-grid{ display:grid; grid-template-columns:1fr 1fr; gap:48px; align-items:center; }
+  .eyebrow{ display:inline-flex; align-items:center; gap:7px; font-family:'IBM Plex Mono',monospace; font-size:11px; color:var(--ink-soft); margin-bottom:16px; text-transform:uppercase; letter-spacing:.5px; }
+  .eyebrow .dot{ width:6px; height:6px; border-radius:99px; background:var(--success); }
+  .hero h2{ font-size:46px; line-height:1.06; letter-spacing:-0.02em; }
+  .hero p.lead{ font-size:15.5px; color:var(--ink-soft); max-width:440px; margin-top:16px; line-height:1.6; }
+  .hero-cta{ display:flex; gap:12px; margin-top:26px; }
+  .hero-stats{ display:flex; gap:30px; margin-top:32px; padding-top:24px; border-top:1px solid var(--line); }
+  .hero-stats div b{ display:block; font-family:'Space Grotesk',sans-serif; font-size:24px; }
+  .hero-stats div span{ font-size:11px; color:var(--ink-faint); text-transform:uppercase; letter-spacing:.4px; }
+  .hero-visual{ position:relative; aspect-ratio:1/1; border-radius:var(--radius-lg); overflow:hidden; background:var(--line-soft); }
+  .hero-visual img{ width:100%; height:100%; object-fit:cover; display:block; }
+  .hero-visual .float-tag{
+    position:absolute; bottom:16px; left:16px; background:var(--paper); border-radius:var(--radius); padding:10px 14px;
+    box-shadow:var(--shadow); display:flex; align-items:center; gap:10px; max-width:240px;
+  }
+  .float-tag .ft-emoji{ font-size:20px; }
+  .float-tag b{ font-size:12.5px; display:block; }
+  .float-tag span{ font-size:10.5px; color:var(--ink-soft); }
+
+  /* ---------- categories ---------- */
+  .cats{ display:flex; gap:8px; overflow-x:auto; padding:22px 0; }
+  .cat-chip{
+    flex-shrink:0; background:var(--paper); border:1px solid var(--line); border-radius:99px;
+    padding:8px 16px; font-size:12.5px; font-weight:600; color:var(--ink-soft); display:flex; gap:7px; align-items:center;
+  }
+  .cat-chip.active{ background:var(--ink); color:var(--bg); border-color:var(--ink); }
+  .cat-chip:hover:not(.active){ border-color:var(--ink); color:var(--ink); }
+
+  /* ---------- section headers ---------- */
+  .section-head{ display:flex; align-items:baseline; justify-content:space-between; margin:8px 0 18px; }
+  .section-head h3{ font-size:20px; }
+  .section-head .count{ font-family:'IBM Plex Mono',monospace; font-size:11.5px; color:var(--ink-faint); }
+  .section-head a.count:hover{ color:var(--ink); }
+
+  /* ---------- product grid & cards ---------- */
+  .grid{ display:grid; grid-template-columns:repeat(auto-fill,minmax(230px,1fr)); gap:22px 18px; }
+  .card{ display:flex; flex-direction:column; }
+  .card-media{
+    position:relative; aspect-ratio:1/1; border-radius:var(--radius); overflow:hidden; background:var(--line-soft);
+    border:1px solid var(--line);
+  }
+  .card-media img{ width:100%; height:100%; object-fit:cover; display:block; transition:transform .35s ease; }
+  .card:hover .card-media img{ transform:scale(1.05); }
+  .card-media .corner{ position:absolute; width:14px; height:14px; border-color:var(--ink); opacity:0; transition:.2s; }
+  .card:hover .corner{ opacity:1; }
+  .corner.tl{ top:8px; left:8px; border-top:1.5px solid; border-left:1.5px solid; }
+  .corner.br{ bottom:8px; right:8px; border-bottom:1.5px solid; border-right:1.5px solid; }
+  .stock-flag{
+    position:absolute; top:8px; left:8px; background:var(--paper); color:var(--brick); font-size:9.5px; font-weight:700;
+    padding:3px 8px; border-radius:99px; text-transform:uppercase; letter-spacing:.3px;
+  }
+  .quick-add{
+    position:absolute; left:8px; right:8px; bottom:8px; background:var(--ink); color:var(--bg); border:none; border-radius:var(--radius);
+    padding:9px; font-size:12px; font-weight:600; opacity:0; transform:translateY(6px); transition:.18s; display:flex; align-items:center; justify-content:center; gap:6px;
+  }
+  .card:hover .quick-add{ opacity:1; transform:translateY(0); }
+  .card-body{ padding:12px 2px 0; display:flex; flex-direction:column; gap:4px; }
+  .card-vendor{ font-size:10.5px; color:var(--ink-faint); display:flex; align-items:center; gap:5px; text-transform:uppercase; letter-spacing:.3px; }
+  .card-name{ font-size:14px; font-weight:500; color:var(--ink); line-height:1.3; }
+  .card-name:hover{ color:var(--accent); }
+  .card-foot{ display:flex; align-items:center; justify-content:space-between; margin-top:4px; }
+  .price{ font-family:'IBM Plex Mono',monospace; font-weight:600; color:var(--ink); font-size:13.5px; }
+
+  /* ---------- vendor cards ---------- */
+  .vendor-card{ background:var(--paper); border:1px solid var(--line); border-radius:var(--radius-lg); overflow:hidden; display:flex; flex-direction:column; }
+  .vendor-body{ padding:18px; }
+  .vendor-top{ display:flex; align-items:center; gap:12px; }
+  .v-logo{ width:48px; height:48px; border-radius:50%; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+  .v-logo svg{ width:22px; height:22px; }
+  .v-logo.lg{ width:64px; height:64px; }
+  .v-logo.lg svg{ width:28px; height:28px; }
+  .vendor-name{ font-family:'Space Grotesk',sans-serif; font-size:15.5px; font-weight:600; }
+  .vendor-loc{ font-size:11.5px; color:var(--ink-soft); display:flex; align-items:center; gap:5px; margin-top:2px; }
+  .vendor-tags{ display:flex; gap:6px; flex-wrap:wrap; margin-top:12px; }
+  .vendor-tag{ background:var(--bg); border:1px solid var(--line); border-radius:99px; padding:3px 9px; font-size:10px; color:var(--ink-soft); font-weight:600; }
+  .vendor-rating{ font-size:11.5px; color:var(--ink-soft); margin-top:10px; padding-top:10px; border-top:1px solid var(--line-soft); }
+  .vendor-rating b{ color:var(--ink); }
+
+  /* ---------- buttons ---------- */
+  .btn{ display:inline-flex; align-items:center; justify-content:center; gap:7px; border:none; border-radius:var(--radius); padding:12px 20px; font-weight:600; font-size:13.5px; cursor:pointer; }
+  .btn-primary{ background:var(--ink); color:var(--bg); }
+  .btn-primary:hover{ background:#000; }
+  .btn-accent{ background:var(--accent); color:#fff; }
+  .btn-accent:hover{ background:#A66C15; }
+  .btn-outline{ background:transparent; border:1.5px solid var(--ink); color:var(--ink); }
+  .btn-outline:hover{ background:var(--ink); color:var(--bg); }
+  .btn-full{ width:100%; }
+  .btn-sm{ padding:8px 14px; font-size:12px; }
+
+  /* ---------- cart drawer ---------- */
+  .overlay{ position:fixed; inset:0; background:rgba(23,22,15,0.4); z-index:60; opacity:0; pointer-events:none; transition:opacity .2s; }
+  .overlay.open{ opacity:1; pointer-events:auto; }
+  .drawer{ position:fixed; top:0; right:0; height:100%; width:400px; max-width:92vw; background:var(--paper); z-index:61; transform:translateX(100%); transition:transform .25s ease; display:flex; flex-direction:column; box-shadow:-8px 0 30px rgba(0,0,0,0.15); }
+  .drawer.open{ transform:translateX(0); }
+  .drawer-head{ padding:20px; border-bottom:1px solid var(--line); display:flex; align-items:center; justify-content:space-between; }
+  .drawer-head h3{ font-size:17px; }
+  .drawer-close{ background:transparent; border:none; color:var(--ink); font-size:18px; }
+  .drawer-body{ flex:1; overflow-y:auto; padding:8px 20px; }
+  .cart-item{ display:flex; gap:12px; padding:14px 0; border-bottom:1px solid var(--line-soft); }
+  .cart-item-media{ width:56px; height:56px; border-radius:var(--radius); overflow:hidden; flex-shrink:0; border:1px solid var(--line); }
+  .cart-item-media img{ width:100%; height:100%; object-fit:cover; }
+  .cart-item-info{ flex:1; }
+  .cart-item-name{ font-weight:500; font-size:13px; }
+  .cart-item-vendor{ font-size:10.5px; color:var(--ink-faint); text-transform:uppercase; letter-spacing:.3px; }
+  .qty-row{ display:flex; align-items:center; gap:8px; margin-top:7px; }
+  .qty-btn{ width:22px; height:22px; border-radius:50%; border:1px solid var(--line); background:var(--paper); font-weight:700; font-size:13px; }
+  .qty-val{ font-family:'IBM Plex Mono',monospace; font-size:12.5px; min-width:16px; text-align:center; }
+  .remove-link{ font-size:11px; color:var(--brick); font-weight:600; margin-left:auto; }
+  .drawer-foot{ padding:16px 20px 20px; border-top:1px solid var(--line); }
+  .sum-row{ display:flex; justify-content:space-between; font-size:13px; margin-bottom:7px; color:var(--ink-soft); }
+  .sum-row.total{ color:var(--ink); font-weight:700; font-size:16px; margin-top:8px; padding-top:10px; border-top:1px dashed var(--line); }
+  .empty-state{ text-align:center; padding:56px 20px; color:var(--ink-soft); font-size:13.5px; }
+  .empty-state .em{ font-size:30px; display:block; margin-bottom:12px; opacity:.6; }
+
+  /* ---------- forms ---------- */
+  .field{ margin-bottom:14px; }
+  .field label{ display:block; font-size:12px; font-weight:600; color:var(--ink); margin-bottom:6px; }
+  .field input, .field select, .field textarea{ width:100%; border:1.5px solid var(--line); background:var(--bg); border-radius:var(--radius); padding:10px 12px; font-family:inherit; font-size:13.5px; color:var(--ink); outline:none; }
+  .field input:focus, .field select:focus, .field textarea:focus{ border-color:var(--ink); background:var(--paper); }
+  .field-row{ display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+  .radio-card{ border:1.5px solid var(--line); border-radius:var(--radius); padding:11px 13px; display:flex; align-items:center; gap:10px; cursor:pointer; margin-bottom:8px; background:var(--bg); }
+  .radio-card.selected{ border-color:var(--ink); background:var(--paper); }
+  .radio-card input{ width:auto; }
+  .radio-card .rc-label{ font-weight:600; font-size:13px; }
+  .radio-card .rc-sub{ font-size:11px; color:var(--ink-soft); }
+
+  /* ---------- page containers ---------- */
+  .page{ padding:34px 0 64px; flex:1; }
+  .page-head{ margin-bottom:26px; }
+  .breadcrumb{ font-size:12px; color:var(--ink-faint); margin-bottom:14px; }
+  .breadcrumb a{ color:var(--ink-soft); font-weight:600; }
+  .breadcrumb a:hover{ color:var(--ink); }
+  .two-col{ display:grid; grid-template-columns:1fr 1fr; gap:40px; align-items:flex-start; }
+  .panel{ background:var(--paper); border:1px solid var(--line); border-radius:var(--radius-lg); padding:24px; }
+
+  /* vendor header banner */
+  .vendor-banner-lg{ display:flex; gap:18px; align-items:center; padding-bottom:24px; margin-bottom:26px; border-bottom:1px solid var(--line); }
+
+  /* product detail */
+  .pd-media{ aspect-ratio:1/1; border-radius:var(--radius-lg); overflow:hidden; border:1px solid var(--line); }
+  .pd-media img{ width:100%; height:100%; object-fit:cover; display:block; }
+  .pd-price{ font-family:'IBM Plex Mono',monospace; font-size:24px; color:var(--ink); font-weight:700; margin:12px 0; }
+  .stepper{ display:flex; align-items:center; gap:10px; margin:18px 0; }
+  .stepper button{ width:34px; height:34px; border-radius:50%; border:1.5px solid var(--line); background:var(--bg); font-size:15px; font-weight:700; }
+  .stepper .val{ font-family:'IBM Plex Mono',monospace; font-size:15px; min-width:22px; text-align:center; }
+
+  /* order tracking */
+  .track{ display:flex; margin:22px 0; }
+  .track-step{ flex:1; text-align:center; position:relative; }
+  .track-step::before{ content:""; position:absolute; top:12px; left:-50%; width:100%; height:1.5px; background:var(--line); z-index:0; }
+  .track-step:first-child::before{ display:none; }
+  .track-dot{ width:24px; height:24px; border-radius:50%; background:var(--paper); border:1.5px solid var(--line); margin:0 auto 8px; position:relative; z-index:1; display:flex; align-items:center; justify-content:center; font-size:11px; }
+  .track-step.done .track-dot{ background:var(--success); border-color:var(--success); color:#fff; }
+  .track-step.done::before{ background:var(--success); }
+  .track-label{ font-size:10.5px; font-weight:600; color:var(--ink-soft); }
+  .track-step.done .track-label{ color:var(--success); }
+
+  .order-card{ background:var(--paper); border:1px solid var(--line); border-radius:var(--radius-lg); padding:18px 20px; margin-bottom:14px; }
+  .order-card-top{ display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; }
+  .order-id{ font-family:'IBM Plex Mono',monospace; font-size:12px; font-weight:700; }
+  .status-pill{ font-size:10px; font-weight:700; padding:4px 11px; border-radius:99px; text-transform:uppercase; letter-spacing:.3px; }
+  .status-Placed{ background:var(--warn-bg); color:var(--warn-ink); }
+  .status-Confirmed{ background:var(--info-bg); color:var(--info-ink); }
+  .status-Out{ background:#F3DED3; color:var(--brick); }
+  .status-Delivered{ background:var(--success-bg); color:var(--success); }
+
+  /* dashboard */
+  .stat-cards{ display:grid; grid-template-columns:repeat(3,1fr); gap:14px; margin-bottom:30px; }
+  .stat-card{ background:var(--paper); border:1px solid var(--line); border-radius:var(--radius-lg); padding:18px 20px; }
+  .stat-card b{ display:block; font-family:'Space Grotesk',sans-serif; font-size:26px; }
+  .stat-card span{ font-size:11px; color:var(--ink-faint); text-transform:uppercase; letter-spacing:.3px; }
+  table.mgmt{ width:100%; border-collapse:collapse; background:var(--paper); border:1px solid var(--line); border-radius:var(--radius-lg); overflow:hidden; }
+  table.mgmt th{ text-align:left; font-size:10.5px; text-transform:uppercase; letter-spacing:.4px; color:var(--ink-faint); background:var(--bg); padding:11px 16px; }
+  table.mgmt td{ padding:12px 16px; font-size:13.5px; border-top:1px solid var(--line-soft); }
+  table.mgmt td.p{ font-family:'IBM Plex Mono',monospace; }
+  table.mgmt .mini-thumb{ width:34px; height:34px; border-radius:4px; object-fit:cover; margin-right:9px; vertical-align:middle; border:1px solid var(--line); }
+
+  /* toast */
+  #toast{ position:fixed; bottom:24px; left:50%; transform:translateX(-50%) translateY(20px); background:var(--ink); color:var(--bg); padding:13px 22px; border-radius:var(--radius); font-size:13px; font-weight:600; box-shadow:var(--shadow); z-index:80; opacity:0; pointer-events:none; transition:.25s; display:flex; align-items:center; gap:8px; border-left:3px solid var(--accent); }
+  #toast.show{ opacity:1; transform:translateX(-50%) translateY(0); }
+
+  footer.site{ background:var(--ink); color:var(--ink-faint); padding:36px 0; margin-top:20px; }
+  footer.site .wrap{ display:flex; justify-content:space-between; align-items:center; font-size:12px; flex-wrap:wrap; gap:10px; }
+  footer.site strong{ color:var(--bg); }
+
+  @media (max-width:860px){
+    .hero-grid{ grid-template-columns:1fr; }
+    .two-col{ grid-template-columns:1fr; }
+    .search-box{ display:none; }
+    .stat-cards{ grid-template-columns:1fr; }
+    .field-row{ grid-template-columns:1fr; }
+    .drawer{ width:100vw; }
+    .vendor-banner-lg{ flex-wrap:wrap; }
+  }
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div class="overlay" id="overlay"></div>
+<aside class="drawer" id="cartDrawer" aria-label="Shopping cart"></aside>
+<div id="toast"></div>
+
+<script>
+/* ================================================================
+   KASUWAR KATSINA — layered, single-file architecture
+   1) DOMAIN      — plain data shapes, pure helper functions
+   2) DATA        — in-memory repositories (seeded sample data)
+   3) USE CASES   — application logic that mutates state via repos
+   4) STATE       — the one mutable store + router
+   5) PRESENTATION— render() functions, pure functions of state
+   6) BOOTSTRAP   — event delegation + initial render
+   No data persists between page loads (no localStorage in this
+   sandboxed environment) — this is an in-session demo. Product
+   photography is pulled live from a keyword image service, with a
+   generated placeholder fallback if a photo fails to load.
+   ================================================================ */
+
+/* ---------------------- 1. DOMAIN ---------------------- */
+const Money = { format(n){ return '₦' + n.toLocaleString('en-NG'); } };
+const ORDER_STEPS = ['Placed','Confirmed','Out','Delivered'];
+const ORDER_STEP_LABEL = { Placed:'Order placed', Confirmed:'Vendor confirmed', Out:'Out for delivery', Delivered:'Delivered' };
+function uid(prefix){ return prefix + '-' + Math.random().toString(36).slice(2,7).toUpperCase(); }
+
+function productImgUrl(p){
+  return `https://loremflickr.com/480/480/${encodeURIComponent(p.img)}?lock=${p.lock}`;
+}
+function imgFallback(name){
+  return `https://placehold.co/480x480/EFE9DA/8A8367?text=${encodeURIComponent(name)}`;
+}
+function imgTag(p, cls){
+  const alt = escapeHtml(p.name);
+  return `<img src="${productImgUrl(p)}" alt="${alt}" loading="lazy" class="${cls||''}" onerror="this.onerror=null;this.src='${imgFallback(p.name)}'">`;
+}
+
+/* line-icon logos per category, used as each vendor's shop logo */
+const CAT_ICONS = {
+  food: `<svg viewBox="0 0 24 24" fill="none"><path d="M12 21V9" stroke="white" stroke-width="1.6" stroke-linecap="round"/><path d="M12 9c0-3 2-5 5-5-1 3-3 5-5 5Z" fill="white" fill-opacity="0.92"/><path d="M12 13c0-3-2-5-5-5 1 3 3 5 5 5Z" fill="white" fill-opacity="0.92"/></svg>`,
+  fabric: `<svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.6"><rect x="6" y="4" width="12" height="16" rx="2"/><line x1="6" y1="9" x2="18" y2="9"/><line x1="6" y1="14" x2="18" y2="14"/></svg>`,
+  elec: `<svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.6" stroke-linecap="round"><path d="M9 3v5M15 3v5M7 8h10v4a5 5 0 0 1-10 0V8Z"/><path d="M12 17v4"/></svg>`,
+  leather: `<svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 8V6a4 4 0 1 1 8 0v2"/><rect x="4" y="8" width="16" height="12" rx="2"/></svg>`,
+  prov: `<svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h16l-1.5 10a2 2 0 0 1-2 1.8H7.5a2 2 0 0 1-2-1.8L4 9Z"/><path d="M8 9V6a4 4 0 0 1 8 0v3"/></svg>`,
+  baby: `<svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3h4v3l1.5 1.5V19a2 2 0 0 1-2 2h-3a2 2 0 0 1-2-2V7.5L10 6V3Z"/><line x1="8" y1="12" x2="16" y2="12"/></svg>`,
+};
+function vendorLogo(v, size){
+  const cls = size==='lg' ? 'v-logo lg' : 'v-logo';
+  return `<div class="${cls}" style="background:${v.color}">${CAT_ICONS[v.cats[0]]}</div>`;
+}
+
+/* ---------------------- 2. DATA (seed) ------------------ */
+const CATEGORIES = [
+  { id:'food',    label:'Foodstuff',           icon:'🌾' },
+  { id:'fabric',  label:'Fabrics & Tailoring', icon:'🧵' },
+  { id:'prov',    label:'Provisions & Drinks', icon:'🥤' },
+  { id:'elec',    label:'Electronics',         icon:'🔌' },
+  { id:'leather', label:'Leather & Crafts',    icon:'👞' },
+  { id:'baby',    label:'Home & Baby',         icon:'🍼' },
+];
+
+const DELIVERY_LGAS = [
+  { name:'Katsina Metro (Kofar Kaura, GRA, Sabuwar Kasuwa...)', fee:500, eta:'Same day, 2–4 hrs' },
+  { name:'Batagarawa', fee:900, eta:'Same day' },
+  { name:'Rimi', fee:1100, eta:'Next day' },
+  { name:'Dutsi', fee:1200, eta:'Next day' },
+  { name:'Mani', fee:1300, eta:'Next day' },
+  { name:'Kaita', fee:1500, eta:'1–2 days' },
+  { name:'Dutsinma', fee:1800, eta:'1–2 days' },
+  { name:'Funtua', fee:2200, eta:'2 days' },
+  { name:'Daura', fee:2500, eta:'2 days' },
+];
+
+let VENDORS = [
+  { id:'v1', name:'Hajiya Amina Foodstuff', area:'Sabuwar Kasuwa', cats:['food'], color:'#3C6E47', rating:4.8, orders:212 },
+  { id:'v2', name:'Malam Sani Textiles', area:'Kofar Kaura', cats:['fabric'], color:'#A6452C', rating:4.6, orders:154 },
+  { id:'v3', name:'Ibrahim Electronics Corner', area:'Kangiwa Road', cats:['elec'], color:'#2D4272', rating:4.5, orders:301 },
+  { id:'v4', name:'Zainab Leather & Crafts', area:'Kofar Durbi', cats:['leather'], color:'#8C5A15', rating:4.9, orders:98 },
+  { id:'v5', name:'Yusuf Provisions Store', area:'GRA Katsina', cats:['prov'], color:'#465888', rating:4.4, orders:267 },
+  { id:'v6', name:'Fatima Baby & Home Needs', area:'Kofar Sauri', cats:['baby'], color:'#2A5033', rating:4.7, orders:133 },
+  { id:'v7', name:'Bello Suya & Spices', area:'Kofar Yandaka', cats:['food'], color:'#A6452C', rating:4.9, orders:410 },
+];
+
+let PRODUCTS = [
+  { id:'p1', vendorId:'v1', name:'Local Rice (5kg)', cat:'food', price:8500, stock:24, img:'rice bag', lock:101 },
+  { id:'p2', vendorId:'v1', name:'Fresh Tomatoes (basket)', cat:'food', price:12000, stock:6, img:'tomatoes basket', lock:102 },
+  { id:'p3', vendorId:'v1', name:'Onions (mudu)', cat:'food', price:1800, stock:40, img:'onions market', lock:103 },
+  { id:'p4', vendorId:'v1', name:'Maize Flour (2kg)', cat:'food', price:2200, stock:30, img:'corn flour', lock:104 },
+  { id:'p5', vendorId:'v1', name:'Groundnut Oil (1L)', cat:'food', price:2800, stock:18, img:'cooking oil bottle', lock:105 },
+
+  { id:'p6', vendorId:'v2', name:'Ankara Fabric (6 yards)', cat:'fabric', price:15000, stock:12, img:'ankara fabric', lock:106 },
+  { id:'p7', vendorId:'v2', name:'Atamfa Wrapper Set', cat:'fabric', price:22000, stock:8, img:'african wax print', lock:107 },
+  { id:'p8', vendorId:'v2', name:'Kaftan, Ready-made', cat:'fabric', price:18500, stock:5, img:'kaftan fashion', lock:108 },
+  { id:'p9', vendorId:'v2', name:'Guinea Brocade (5 yards)', cat:'fabric', price:35000, stock:4, img:'brocade fabric', lock:109 },
+  { id:'p27', vendorId:'v2', name:'Lace Fabric (5 yards)', cat:'fabric', price:20000, stock:10, img:'lace fabric', lock:127 },
+  { id:'p28', vendorId:'v2', name:'Hijab Set', cat:'fabric', price:6500, stock:20, img:'hijab scarf', lock:128 },
+
+  { id:'p10', vendorId:'v3', name:'Phone Charger (Type-C)', cat:'elec', price:2500, stock:60, img:'phone charger cable', lock:110 },
+  { id:'p11', vendorId:'v3', name:'Bluetooth Earpiece', cat:'elec', price:6000, stock:22, img:'wireless earbuds', lock:111 },
+  { id:'p12', vendorId:'v3', name:'Power Bank 10000mAh', cat:'elec', price:9500, stock:15, img:'power bank', lock:112 },
+  { id:'p13', vendorId:'v3', name:'Torchlight, Rechargeable', cat:'elec', price:4200, stock:19, img:'flashlight torch', lock:113 },
+  { id:'p29', vendorId:'v3', name:'Extension Socket', cat:'elec', price:3000, stock:25, img:'extension socket', lock:129 },
+  { id:'p30', vendorId:'v3', name:'Wireless Speaker', cat:'elec', price:8500, stock:12, img:'bluetooth speaker', lock:130 },
+
+  { id:'p14', vendorId:'v4', name:'Hand-made Leather Sandals', cat:'leather', price:5500, stock:14, img:'leather sandals', lock:114 },
+  { id:'p15', vendorId:'v4', name:'Leather Bag', cat:'leather', price:12000, stock:9, img:'leather bag', lock:115 },
+  { id:'p16', vendorId:'v4', name:'Prayer Mat, Leather Trim', cat:'leather', price:7000, stock:11, img:'prayer mat', lock:116 },
+  { id:'p33', vendorId:'v4', name:'Leather Belt', cat:'leather', price:3500, stock:18, img:'leather belt', lock:133 },
+  { id:'p34', vendorId:'v4', name:'Leather Wallet', cat:'leather', price:4000, stock:15, img:'leather wallet', lock:134 },
+
+  { id:'p17', vendorId:'v5', name:'Indomie Carton (40pcs)', cat:'prov', price:11500, stock:20, img:'instant noodles', lock:117 },
+  { id:'p18', vendorId:'v5', name:'Milo (500g)', cat:'prov', price:3200, stock:33, img:'chocolate malt drink', lock:118 },
+  { id:'p19', vendorId:'v5', name:'Sugar (1kg)', cat:'prov', price:1500, stock:50, img:'sugar bag', lock:119 },
+  { id:'p20', vendorId:'v5', name:'Bottled Water (Pack of 12)', cat:'prov', price:1800, stock:44, img:'bottled water pack', lock:120 },
+  { id:'p31', vendorId:'v5', name:'Peak Milk (Tin)', cat:'prov', price:1900, stock:40, img:'powdered milk tin', lock:131 },
+  { id:'p32', vendorId:'v5', name:'Lipton Tea (Box)', cat:'prov', price:1600, stock:35, img:'tea box', lock:132 },
+
+  { id:'p21', vendorId:'v6', name:'Baby Diapers (Pack)', cat:'baby', price:4500, stock:26, img:'baby diapers pack', lock:121 },
+  { id:'p22', vendorId:'v6', name:'Baby Wipes', cat:'baby', price:1200, stock:38, img:'baby wipes', lock:122 },
+  { id:'p23', vendorId:'v6', name:'Bedsheet Set', cat:'baby', price:8000, stock:10, img:'bedsheet set', lock:123 },
+  { id:'p35', vendorId:'v6', name:'Baby Feeding Bottle', cat:'baby', price:2500, stock:22, img:'baby bottle', lock:135 },
+  { id:'p36', vendorId:'v6', name:'Kitchen Towel Set', cat:'baby', price:2000, stock:30, img:'kitchen towel set', lock:136 },
+
+  { id:'p24', vendorId:'v7', name:'Suya Spice (Yaji) 200g', cat:'food', price:1000, stock:3, img:'spice powder jar', lock:124 },
+  { id:'p25', vendorId:'v7', name:'Dried Pepper (Tattasai) 500g', cat:'food', price:2000, stock:16, img:'dried chili pepper', lock:125 },
+  { id:'p26', vendorId:'v7', name:'Kilishi (250g)', cat:'food', price:6500, stock:7, img:'dried meat jerky', lock:126 },
+];
+
+/* ---------------------- 3. USE CASES --------------------- */
+const Repo = {
+  vendor(id){ return VENDORS.find(v=>v.id===id); },
+  product(id){ return PRODUCTS.find(p=>p.id===id); },
+  productsByVendor(id){ return PRODUCTS.filter(p=>p.vendorId===id); },
+  productsByCat(cat){ return cat ? PRODUCTS.filter(p=>p.cat===cat) : PRODUCTS; },
+  search(q){
+    q=q.trim().toLowerCase();
+    if(!q) return [];
+    return PRODUCTS.filter(p=> p.name.toLowerCase().includes(q) || Repo.vendor(p.vendorId).name.toLowerCase().includes(q));
+  }
+};
+
+const UseCases = {
+  addToCart(productId, qty=1){
+    const line = STATE.cart.find(l=>l.productId===productId);
+    if(line){ line.qty += qty; } else { STATE.cart.push({ productId, qty }); }
+    toast('Added to cart · ' + Repo.product(productId).name);
+    render();
+  },
+  updateQty(productId, delta){
+    const line = STATE.cart.find(l=>l.productId===productId);
+    if(!line) return;
+    line.qty += delta;
+    if(line.qty <= 0) STATE.cart = STATE.cart.filter(l=>l.productId!==productId);
+    render();
+  },
+  removeFromCart(productId){ STATE.cart = STATE.cart.filter(l=>l.productId!==productId); render(); },
+  cartLines(){ return STATE.cart.map(l=>({ ...l, product: Repo.product(l.productId) })); },
+  cartSubtotal(){ return UseCases.cartLines().reduce((s,l)=> s + l.product.price*l.qty, 0); },
+  placeOrder(deliveryInfo){
+    const lines = UseCases.cartLines();
+    if(!lines.length) return null;
+    const lga = DELIVERY_LGAS.find(l=>l.name===deliveryInfo.lga) || DELIVERY_LGAS[0];
+    const order = {
+      id: uid('KTN'),
+      lines: lines.map(l=>({ productId:l.productId, name:l.product.name, qty:l.qty, price:l.product.price, vendorId:l.product.vendorId })),
+      subtotal: UseCases.cartSubtotal(),
+      deliveryFee: lga.fee,
+      total: UseCases.cartSubtotal() + lga.fee,
+      buyerName: deliveryInfo.name, phone: deliveryInfo.phone, address: deliveryInfo.address,
+      lga: lga.name, eta: lga.eta, payment: deliveryInfo.payment, status: 'Placed', placedAt: new Date(),
+    };
+    STATE.orders.unshift(order);
+    STATE.cart = [];
+    return order;
+  },
+  advanceOrder(orderId){
+    const o = STATE.orders.find(o=>o.id===orderId);
+    if(!o) return;
+    const idx = ORDER_STEPS.indexOf(o.status);
+    if(idx < ORDER_STEPS.length-1){ o.status = ORDER_STEPS[idx+1]; }
+    render();
+  },
+  addProduct(vendorId, data){
+    const id = uid('p');
+    PRODUCTS.push({ id, vendorId, name:data.name, cat:data.cat, price:Number(data.price), stock:Number(data.stock), img:data.img || data.name, lock: Math.floor(Math.random()*900)+200 });
+    toast('Product listed · ' + data.name);
+  },
+  removeProduct(productId){ PRODUCTS = PRODUCTS.filter(p=>p.id!==productId); render(); }
+};
+
+/* ---------------------- 4. STATE + ROUTER ---------------------- */
+const STATE = {
+  role: 'buyer',
+  vendorSelfId: 'v1',
+  route: { name:'home', params:{} },
+  cart: [],
+  orders: [],
+  activeCategory: null,
+  searchQuery: '',
+};
+
+function navigate(name, params={}){
+  STATE.route = { name, params };
+  window.scrollTo({ top:0, behavior:'smooth' });
+  render();
+}
+function toast(msg){
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  clearTimeout(toast._t);
+  toast._t = setTimeout(()=> t.classList.remove('show'), 2200);
+}
+
+/* ---------------------- 5. PRESENTATION ---------------------- */
+function renderHeader(){
+  const count = STATE.cart.reduce((s,l)=>s+l.qty,0);
+  return `
+  <header class="site">
+    <div class="promo-bar">Same-day delivery in Katsina Metro · <b>Free delivery</b> on orders over ₦25,000</div>
+    <div class="wrap header-inner">
+      <a class="brand" href="#" onclick="navigate('home');return false;">
+        <div class="brand-mark">KK</div>
+        <div class="brand-text"><h1>Kasuwar Katsina</h1><span>Local market, delivered</span></div>
+      </a>
+      <div class="search-box">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input placeholder="Search rice, fabric, Ankara, chargers…" value="${escapeHtml(STATE.searchQuery)}"
+          oninput="STATE.searchQuery=this.value; renderMain();" onkeydown="if(event.key==='Enter'){navigate('search')}">
+      </div>
+      <div class="header-actions">
+        <div class="role-toggle">
+          <button class="${STATE.role==='buyer'?'active':''}" onclick="setRole('buyer')">Buyer</button>
+          <button class="${STATE.role==='vendor'?'active':''}" onclick="setRole('vendor')">Vendor</button>
+        </div>
+        ${STATE.role==='buyer' ? `
+        <button class="icon-btn" onclick="navigate('orders')">Orders</button>
+        <button class="icon-btn" onclick="openCart()">Cart ${count?`<span class="badge">${count}</span>`:''}</button>
+        ` : `<button class="icon-btn" onclick="navigate('dashboard')">My Shop</button>`}
+      </div>
+    </div>
+    <nav class="subnav"><div class="wrap">
+      ${STATE.role==='buyer' ? `
+        <button class="${STATE.route.name==='home'?'active':''}" onclick="navigate('home')">Market</button>
+        <button class="${STATE.route.name==='vendors'?'active':''}" onclick="navigate('vendors')">All Shops</button>
+        <button class="${STATE.route.name==='orders'?'active':''}" onclick="navigate('orders')">My Orders</button>
+      ` : `
+        <button class="${STATE.route.name==='dashboard'?'active':''}" onclick="navigate('dashboard')">Overview</button>
+        <button class="${STATE.route.name==='dashboard-add'?'active':''}" onclick="navigate('dashboard-add')">Add Product</button>
+        <button class="${STATE.route.name==='dashboard-orders'?'active':''}" onclick="navigate('dashboard-orders')">Incoming Orders</button>
+      `}
+    </div></nav>
+  </header>`;
+}
+
+function renderHero(){
+  return `
+  <section class="hero"><div class="wrap hero-grid">
+    <div>
+      <span class="eyebrow"><span class="dot"></span>Live in Katsina Metro &amp; 8 LGAs</span>
+      <h2>Your local market,<br>now at your door.</h2>
+      <p class="lead">Order foodstuff, fabrics, provisions and more from trusted vendors across Katsina — Sabuwar Kasuwa, Kofar Kaura, GRA and beyond. Pay on delivery or by transfer.</p>
+      <div class="hero-cta">
+        <button class="btn btn-primary" onclick="navigate('vendors')">Browse shops</button>
+        <button class="btn btn-outline" onclick="document.querySelector('.cats')?.scrollIntoView({behavior:'smooth'})">Shop by category</button>
+      </div>
+      <div class="hero-stats">
+        <div><b>${VENDORS.length}</b><span>Local vendors</span></div>
+        <div><b>${PRODUCTS.length}</b><span>Items listed</span></div>
+        <div><b>${DELIVERY_LGAS.length}</b><span>LGAs covered</span></div>
+      </div>
+    </div>
+    <div class="hero-visual">
+      <img src="https://loremflickr.com/700/700/market,fabric,textile?lock=9" alt="Katsina market fabrics" onerror="this.onerror=null;this.src='${imgFallback('Kasuwar Katsina')}'">
+      <div class="float-tag"><span class="ft-emoji">🛵</span><div><b>Dispatch active</b><span>Katsina Metro · 2–4 hr delivery</span></div></div>
+    </div>
+  </div></section>`;
+}
+
+function renderCategoryBar(){
+  return `
+  <div class="wrap">
+    <div class="cats">
+      <button class="cat-chip ${!STATE.activeCategory?'active':''}" onclick="setCategory(null)">All</button>
+      ${CATEGORIES.map(c=>`<button class="cat-chip ${STATE.activeCategory===c.id?'active':''}" onclick="setCategory('${c.id}')">${c.icon} ${c.label}</button>`).join('')}
+    </div>
+  </div>`;
+}
+
+function productCard(p){
+  const v = Repo.vendor(p.vendorId);
+  return `
+  <div class="card">
+    <div class="card-media">
+      ${imgTag(p)}
+      <span class="corner tl"></span><span class="corner br"></span>
+      ${p.stock<8 ? `<span class="stock-flag">Only ${p.stock} left</span>` : ''}
+      <button class="quick-add" onclick="UseCases.addToCart('${p.id}',1)">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9h12l-1 11H7L6 9Z"/><path d="M9 9V6a3 3 0 0 1 6 0v3"/></svg>
+        Add to cart
+      </button>
+    </div>
+    <div class="card-body">
+      <div class="card-vendor">${v.name}</div>
+      <a class="card-name" href="#" onclick="navigate('product',{id:'${p.id}'});return false;">${p.name}</a>
+      <div class="card-foot"><span class="price">${Money.format(p.price)}</span></div>
+    </div>
+  </div>`;
+}
+
+function renderHome(){
+  const cat = STATE.activeCategory;
+  const products = Repo.productsByCat(cat).slice(0, cat ? 100 : 8);
+  return `
+  ${renderHero()}
+  ${renderCategoryBar()}
+  <div class="wrap">
+    <div class="section-head">
+      <h3>${cat ? CATEGORIES.find(c=>c.id===cat).label : 'Popular right now'}</h3>
+      <span class="count">${products.length} items</span>
+    </div>
+    <div class="grid">${products.map(productCard).join('')}</div>
+
+    <div class="section-head" style="margin-top:44px;">
+      <h3>Shops near you</h3>
+      <a href="#" class="count" onclick="navigate('vendors');return false;">See all →</a>
+    </div>
+    <div class="grid">${VENDORS.slice(0,3).map(vendorCard).join('')}</div>
+  </div>`;
+}
+
+function vendorCard(v){
+  return `
+  <div class="vendor-card">
+    <div class="vendor-body">
+      <div class="vendor-top">
+        ${vendorLogo(v)}
+        <div>
+          <a class="vendor-name" href="#" onclick="navigate('vendor',{id:'${v.id}'});return false;">${v.name}</a>
+          <div class="vendor-loc">📍 ${v.area}, Katsina</div>
+        </div>
+      </div>
+      <div class="vendor-tags">${v.cats.map(c=>`<span class="vendor-tag">${CATEGORIES.find(x=>x.id===c).label}</span>`).join('')}</div>
+      <div class="vendor-rating">★ <b>${v.rating}</b> · ${v.orders} orders delivered</div>
+    </div>
+  </div>`;
+}
+
+function renderVendors(){
+  return `
+  <div class="wrap page">
+    <div class="page-head">
+      <h3 style="font-size:24px;">All shops in Katsina</h3>
+      <p style="color:var(--ink-soft);font-size:13.5px;margin-top:6px;">Verified local vendors, sorted by rating.</p>
+    </div>
+    <div class="grid">${[...VENDORS].sort((a,b)=>b.rating-a.rating).map(vendorCard).join('')}</div>
+  </div>`;
+}
+
+function renderVendorPage(id){
+  const v = Repo.vendor(id);
+  if(!v) return `<div class="wrap page">Shop not found.</div>`;
+  const products = Repo.productsByVendor(id);
+  return `
+  <div class="wrap page">
+    <div class="breadcrumb"><a href="#" onclick="navigate('vendors');return false;">All shops</a> / ${v.name}</div>
+    <div class="vendor-banner-lg">
+      ${vendorLogo(v,'lg')}
+      <div>
+        <h3 style="font-size:22px;">${v.name}</h3>
+        <div class="vendor-loc">📍 ${v.area}, Katsina · ★ ${v.rating} (${v.orders} orders)</div>
+        <div class="vendor-tags" style="margin-top:9px;">${v.cats.map(c=>`<span class="vendor-tag">${CATEGORIES.find(x=>x.id===c).label}</span>`).join('')}</div>
+      </div>
+    </div>
+    <div class="section-head"><h3>Items from this shop</h3><span class="count">${products.length} items</span></div>
+    <div class="grid">${products.map(productCard).join('')}</div>
+  </div>`;
+}
+
+function renderProduct(id){
+  const p = Repo.product(id);
+  if(!p) return `<div class="wrap page">Item not found.</div>`;
+  const v = Repo.vendor(p.vendorId);
+  return `
+  <div class="wrap page">
+    <div class="breadcrumb"><a href="#" onclick="navigate('home');return false;">Market</a> / <a href="#" onclick="navigate('vendor',{id:'${v.id}'});return false;">${v.name}</a> / ${p.name}</div>
+    <div class="two-col">
+      <div class="pd-media">${imgTag(p)}</div>
+      <div class="panel">
+        <div class="card-vendor" style="margin-bottom:8px;">${v.name} · ${v.area}</div>
+        <h2 style="font-size:22px;">${p.name}</h2>
+        <div class="pd-price">${Money.format(p.price)}</div>
+        <p style="color:var(--ink-soft);font-size:13.5px;line-height:1.6;">Sourced locally from ${v.name} in ${v.area}, Katsina. ${p.stock<8?`Only <b>${p.stock}</b> left in stock — order soon.`:`In stock: ${p.stock} available.`}</p>
+        <div class="stepper">
+          <button onclick="stepQty(-1)">−</button>
+          <span class="val" id="pdQty">1</span>
+          <button onclick="stepQty(1)">+</button>
+        </div>
+        <button class="btn btn-primary btn-full" onclick="UseCases.addToCart('${p.id}', Number(document.getElementById('pdQty').textContent))">Add to cart</button>
+        <button class="btn btn-outline btn-full" style="margin-top:8px;" onclick="UseCases.addToCart('${p.id}', Number(document.getElementById('pdQty').textContent)); openCart();">Add &amp; checkout</button>
+      </div>
+    </div>
+  </div>`;
+}
+
+function renderSearch(){
+  const results = Repo.search(STATE.searchQuery);
+  return `
+  <div class="wrap page">
+    <div class="page-head"><h3 style="font-size:20px;">Results for "${escapeHtml(STATE.searchQuery)}"</h3><span class="count">${results.length} found</span></div>
+    ${results.length ? `<div class="grid">${results.map(productCard).join('')}</div>` : `
+    <div class="empty-state"><span class="em">◐</span>Nothing matched that search. Try "rice", "Ankara", or "charger".</div>`}
+  </div>`;
+}
+
+function trackBar(status){
+  const idx = ORDER_STEPS.indexOf(status);
+  return `<div class="track">
+    ${ORDER_STEPS.map((s,i)=>`
+      <div class="track-step ${i<=idx?'done':''}">
+        <div class="track-dot">${i<=idx?'✓':''}</div>
+        <div class="track-label">${ORDER_STEP_LABEL[s]}</div>
+      </div>`).join('')}
+  </div>`;
+}
+
+function renderOrders(){
+  if(!STATE.orders.length){
+    return `<div class="wrap page"><div class="empty-state"><span class="em">◐</span>No orders yet. Everything you buy will show up here for tracking.
+      <div style="margin-top:18px;"><button class="btn btn-primary" onclick="navigate('home')">Start shopping</button></div>
+    </div></div>`;
+  }
+  return `
+  <div class="wrap page">
+    <div class="page-head"><h3 style="font-size:22px;">My orders</h3></div>
+    ${STATE.orders.map(o=>`
+      <div class="order-card">
+        <div class="order-card-top"><span class="order-id">${o.id}</span><span class="status-pill status-${o.status}">${ORDER_STEP_LABEL[o.status]}</span></div>
+        <div style="font-size:12.5px;color:var(--ink-soft);margin-bottom:10px;">${o.lines.length} item(s) · ${Money.format(o.total)} · delivering to ${o.lga} · ETA ${o.eta}</div>
+        ${trackBar(o.status)}
+        <div style="font-size:12px;color:var(--ink-faint);">${o.lines.map(l=>`${l.qty}× ${l.name}`).join(', ')}</div>
+      </div>
+    `).join('')}
+  </div>`;
+}
+
+function renderCartDrawer(){
+  const lines = UseCases.cartLines();
+  const subtotal = UseCases.cartSubtotal();
+  return `
+    <div class="drawer-head"><h3>Your cart</h3><button class="drawer-close" onclick="closeCart()">✕</button></div>
+    <div class="drawer-body">
+      ${lines.length ? lines.map(l=>`
+        <div class="cart-item">
+          <div class="cart-item-media">${imgTag(l.product)}</div>
+          <div class="cart-item-info">
+            <div class="cart-item-name">${l.product.name}</div>
+            <div class="cart-item-vendor">${Repo.vendor(l.product.vendorId).name}</div>
+            <div class="qty-row">
+              <button class="qty-btn" onclick="UseCases.updateQty('${l.productId}',-1)">−</button>
+              <span class="qty-val">${l.qty}</span>
+              <button class="qty-btn" onclick="UseCases.updateQty('${l.productId}',1)">+</button>
+              <span class="price" style="margin-left:8px;">${Money.format(l.product.price*l.qty)}</span>
+              <a class="remove-link" href="#" onclick="UseCases.removeFromCart('${l.productId}');return false;">Remove</a>
+            </div>
+          </div>
+        </div>
+      `).join('') : `<div class="empty-state"><span class="em">◐</span>Your cart is empty.</div>`}
+    </div>
+    ${lines.length ? `
+    <div class="drawer-foot">
+      <div class="sum-row"><span>Subtotal</span><span class="mono">${Money.format(subtotal)}</span></div>
+      <div class="sum-row"><span>Delivery</span><span>calculated at checkout</span></div>
+      <button class="btn btn-accent btn-full" onclick="closeCart(); navigate('checkout');">Checkout</button>
+    </div>` : ''}
+  `;
+}
+function openCart(){ document.getElementById('cartDrawer').classList.add('open'); document.getElementById('overlay').classList.add('open'); document.getElementById('cartDrawer').innerHTML = renderCartDrawer(); }
+function closeCart(){ document.getElementById('cartDrawer').classList.remove('open'); document.getElementById('overlay').classList.remove('open'); }
+
+let checkoutSelectedLga = DELIVERY_LGAS[0].name;
+let checkoutPayment = 'cod';
+
+function renderCheckout(){
+  const lines = UseCases.cartLines();
+  if(!lines.length){
+    return `<div class="wrap page"><div class="empty-state"><span class="em">◐</span>Your cart is empty — add something from the market first.
+      <div style="margin-top:18px;"><button class="btn btn-primary" onclick="navigate('home')">Back to market</button></div></div></div>`;
+  }
+  const subtotal = UseCases.cartSubtotal();
+  const lga = DELIVERY_LGAS.find(l=>l.name===checkoutSelectedLga);
+  const total = subtotal + lga.fee;
+  return `
+  <div class="wrap page">
+    <div class="page-head"><h3 style="font-size:22px;">Checkout</h3></div>
+    <div class="two-col">
+      <div class="panel">
+        <h4 style="font-size:14px;margin-bottom:16px;">Delivery details</h4>
+        <div class="field-row">
+          <div class="field"><label>Full name</label><input id="ckName" placeholder="e.g. Aisha Bello"></div>
+          <div class="field"><label>Phone number</label><input id="ckPhone" placeholder="080..."></div>
+        </div>
+        <div class="field"><label>Delivery address</label><textarea id="ckAddress" rows="2" placeholder="House no., street, landmark"></textarea></div>
+        <div class="field">
+          <label>Local Government Area</label>
+          <select id="ckLga" onchange="checkoutSelectedLga=this.value; navigate('checkout');">
+            ${DELIVERY_LGAS.map(l=>`<option value="${l.name}" ${l.name===checkoutSelectedLga?'selected':''}>${l.name} — ${Money.format(l.fee)} · ${l.eta}</option>`).join('')}
+          </select>
+        </div>
+        <h4 style="font-size:14px;margin:20px 0 10px;">Payment</h4>
+        <label class="radio-card ${checkoutPayment==='cod'?'selected':''}" onclick="checkoutPayment='cod';navigate('checkout')">
+          <input type="radio" name="pay" ${checkoutPayment==='cod'?'checked':''}>
+          <div><div class="rc-label">Cash on delivery</div><div class="rc-sub">Pay the rider when your order arrives</div></div>
+        </label>
+        <label class="radio-card ${checkoutPayment==='transfer'?'selected':''}" onclick="checkoutPayment='transfer';navigate('checkout')">
+          <input type="radio" name="pay" ${checkoutPayment==='transfer'?'checked':''}>
+          <div><div class="rc-label">Bank transfer</div><div class="rc-sub">Transfer before dispatch, vendor confirms</div></div>
+        </label>
+        <label class="radio-card ${checkoutPayment==='pos'?'selected':''}" onclick="checkoutPayment='pos';navigate('checkout')">
+          <input type="radio" name="pay" ${checkoutPayment==='pos'?'checked':''}>
+          <div><div class="rc-label">POS on delivery</div><div class="rc-sub">Card payment when the rider arrives</div></div>
+        </label>
+      </div>
+      <div class="panel">
+        <h4 style="font-size:14px;margin-bottom:16px;">Order summary</h4>
+        ${lines.map(l=>`<div class="sum-row"><span>${l.qty}× ${l.product.name}</span><span class="mono">${Money.format(l.product.price*l.qty)}</span></div>`).join('')}
+        <div class="sum-row" style="margin-top:10px;padding-top:10px;border-top:1px dashed var(--line);"><span>Subtotal</span><span class="mono">${Money.format(subtotal)}</span></div>
+        <div class="sum-row"><span>Delivery to ${lga.name.split(' (')[0]}</span><span class="mono">${Money.format(lga.fee)}</span></div>
+        <div class="sum-row total"><span>Total</span><span class="mono">${Money.format(total)}</span></div>
+        <button class="btn btn-primary btn-full" style="margin-top:16px;" onclick="submitOrder()">Place order</button>
+        <p style="font-size:11px;color:var(--ink-faint);margin-top:10px;">By placing this order you agree the details above are correct. Estimated delivery: ${lga.eta}.</p>
+      </div>
+    </div>
+  </div>`;
+}
+
+function submitOrder(){
+  const name = document.getElementById('ckName').value.trim();
+  const phone = document.getElementById('ckPhone').value.trim();
+  const address = document.getElementById('ckAddress').value.trim();
+  if(!name || !phone || !address){ toast('Please fill in name, phone and address'); return; }
+  const order = UseCases.placeOrder({ name, phone, address, lga: checkoutSelectedLga, payment: checkoutPayment });
+  navigate('confirmation', { id: order.id });
+}
+
+function renderConfirmation(id){
+  const o = STATE.orders.find(o=>o.id===id);
+  if(!o) return `<div class="wrap page">Order not found.</div>`;
+  return `
+  <div class="wrap page">
+    <div class="panel" style="max-width:560px;margin:0 auto;text-align:center;">
+      <div style="font-size:38px;">✓</div>
+      <h3 style="font-size:20px;margin-top:10px;">Order placed!</h3>
+      <p style="color:var(--ink-soft);font-size:13.5px;margin-top:6px;">Your order <span class="mono" style="font-weight:700;">${o.id}</span> has been sent to the vendor(s). ${ORDER_STEP_LABEL[o.status]} · ETA ${o.eta}.</p>
+      ${trackBar(o.status)}
+      <div style="display:flex;gap:10px;justify-content:center;margin-top:16px;">
+        <button class="btn btn-outline" onclick="navigate('orders')">Track my orders</button>
+        <button class="btn btn-primary" onclick="navigate('home')">Continue shopping</button>
+      </div>
+    </div>
+  </div>`;
+}
+
+function renderDashboard(){
+  const v = Repo.vendor(STATE.vendorSelfId);
+  const products = Repo.productsByVendor(v.id);
+  const myOrders = STATE.orders.filter(o=>o.lines.some(l=>l.vendorId===v.id));
+  const revenue = myOrders.reduce((s,o)=> s + o.lines.filter(l=>l.vendorId===v.id).reduce((s2,l)=>s2+l.price*l.qty,0), 0);
+  return `
+  <div class="wrap page">
+    <div class="page-head">
+      <div style="display:flex;align-items:center;gap:14px;">
+        ${vendorLogo(v,'lg')}
+        <div><h3 style="font-size:20px;">${v.name}</h3><div class="vendor-loc">📍 ${v.area}, Katsina</div></div>
+      </div>
+    </div>
+    <div class="stat-cards">
+      <div class="stat-card"><b>${products.length}</b><span>Listed items</span></div>
+      <div class="stat-card"><b>${myOrders.length}</b><span>Orders received</span></div>
+      <div class="stat-card"><b>${Money.format(revenue)}</b><span>Revenue (session)</span></div>
+    </div>
+    <div class="section-head"><h3>My products</h3><button class="btn btn-accent btn-sm" onclick="navigate('dashboard-add')">+ Add product</button></div>
+    <table class="mgmt">
+      <thead><tr><th>Item</th><th>Category</th><th>Price</th><th>Stock</th><th></th></tr></thead>
+      <tbody>
+        ${products.map(p=>`
+          <tr>
+            <td>${imgTag(p,'mini-thumb')}${p.name}</td>
+            <td>${CATEGORIES.find(c=>c.id===p.cat).label}</td>
+            <td class="p">${Money.format(p.price)}</td>
+            <td>${p.stock}</td>
+            <td><a href="#" style="color:var(--brick);font-size:12px;font-weight:700;" onclick="UseCases.removeProduct('${p.id}');return false;">Remove</a></td>
+          </tr>`).join('')}
+      </tbody>
+    </table>
+  </div>`;
+}
+
+function renderDashboardAdd(){
+  const v = Repo.vendor(STATE.vendorSelfId);
+  return `
+  <div class="wrap page">
+    <div class="breadcrumb"><a href="#" onclick="navigate('dashboard');return false;">My Shop</a> / Add product</div>
+    <div class="panel" style="max-width:520px;">
+      <h4 style="font-size:15px;margin-bottom:16px;">List a new item — ${v.name}</h4>
+      <div class="field"><label>Item name</label><input id="npName" placeholder="e.g. Semovita (2kg)"></div>
+      <div class="field-row">
+        <div class="field"><label>Category</label>
+          <select id="npCat">${CATEGORIES.map(c=>`<option value="${c.id}">${c.label}</option>`).join('')}</select>
+        </div>
+        <div class="field"><label>Image keyword</label><input id="npImg" placeholder="e.g. semovita flour"></div>
+      </div>
+      <div class="field-row">
+        <div class="field"><label>Price (₦)</label><input id="npPrice" type="number" placeholder="2500"></div>
+        <div class="field"><label>Stock quantity</label><input id="npStock" type="number" placeholder="20"></div>
+      </div>
+      <button class="btn btn-primary btn-full" onclick="submitNewProduct()">List item</button>
+    </div>
+  </div>`;
+}
+
+function submitNewProduct(){
+  const name = document.getElementById('npName').value.trim();
+  const price = document.getElementById('npPrice').value;
+  const stock = document.getElementById('npStock').value;
+  const cat = document.getElementById('npCat').value;
+  const img = document.getElementById('npImg').value.trim();
+  if(!name || !price || !stock){ toast('Fill in item name, price and stock'); return; }
+  UseCases.addProduct(STATE.vendorSelfId, { name, price, stock, cat, img });
+  navigate('dashboard');
+}
+
+function renderDashboardOrders(){
+  const v = Repo.vendor(STATE.vendorSelfId);
+  const myOrders = STATE.orders.filter(o=>o.lines.some(l=>l.vendorId===v.id));
+  if(!myOrders.length){
+    return `<div class="wrap page"><div class="empty-state"><span class="em">◐</span>No incoming orders yet.</div></div>`;
+  }
+  return `
+  <div class="wrap page">
+    <div class="page-head"><h3 style="font-size:22px;">Incoming orders</h3></div>
+    ${myOrders.map(o=>{
+      const mine = o.lines.filter(l=>l.vendorId===v.id);
+      const next = ORDER_STEPS[ORDER_STEPS.indexOf(o.status)+1];
+      return `
+      <div class="order-card">
+        <div class="order-card-top"><span class="order-id">${o.id}</span><span class="status-pill status-${o.status}">${ORDER_STEP_LABEL[o.status]}</span></div>
+        <div style="font-size:12.5px;color:var(--ink-soft);margin-bottom:8px;">${o.buyerName} · ${o.phone} · ${o.lga}</div>
+        <div style="font-size:12.5px;margin-bottom:10px;">${mine.map(l=>`${l.qty}× ${l.name}`).join(', ')}</div>
+        ${next ? `<button class="btn btn-outline btn-sm" onclick="UseCases.advanceOrder('${o.id}')">Mark as "${ORDER_STEP_LABEL[next]}"</button>` : `<span style="font-size:12px;color:var(--success);font-weight:700;">✓ Delivered</span>`}
+      </div>`;
+    }).join('')}
+  </div>`;
+}
+
+function renderMain(){
+  const r = STATE.route;
+  let html = '';
+  switch(r.name){
+    case 'home': html = renderHome(); break;
+    case 'vendors': html = renderVendors(); break;
+    case 'vendor': html = renderVendorPage(r.params.id); break;
+    case 'product': html = renderProduct(r.params.id); break;
+    case 'search': html = renderSearch(); break;
+    case 'orders': html = renderOrders(); break;
+    case 'checkout': html = renderCheckout(); break;
+    case 'confirmation': html = renderConfirmation(r.params.id); break;
+    case 'dashboard': html = renderDashboard(); break;
+    case 'dashboard-add': html = renderDashboardAdd(); break;
+    case 'dashboard-orders': html = renderDashboardOrders(); break;
+    default: html = renderHome();
+  }
+  document.getElementById('mainSlot').innerHTML = html;
+}
+
+function render(){
+  document.getElementById('app').innerHTML = `
+    ${renderHeader()}
+    <main id="mainSlot" style="flex:1;"></main>
+    <footer class="site"><div class="wrap">
+      <div><strong>Kasuwar Katsina</strong> — connecting local vendors and buyers across Katsina State.</div>
+      <div>Delivering to Katsina Metro, Batagarawa, Rimi, Dutsi, Mani, Kaita, Dutsinma, Funtua &amp; Daura.</div>
+    </div></footer>
+  `;
+  renderMain();
+  document.getElementById('cartDrawer').innerHTML = renderCartDrawer();
+}
+
+let pdQty = 1;
+function stepQty(d){ pdQty = Math.max(1, pdQty + d); const el = document.getElementById('pdQty'); if(el) el.textContent = pdQty; }
+function setCategory(id){ STATE.activeCategory = id; navigate('home'); }
+function setRole(role){ STATE.role = role; navigate(role==='vendor' ? 'dashboard' : 'home'); }
+function escapeHtml(s){ return (s||'').replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+
+/* ---------------------- 6. BOOTSTRAP ---------------------- */
+document.getElementById('overlay').addEventListener('click', closeCart);
+render();
+</script>
+</body>
+</html>
